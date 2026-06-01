@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { ChevronDown, Crown, MapPin, Phone, Sparkles, Star, Utensils } from "lucide-react";
 import { MarqueeStrip, SectionTitle, GoldDivider } from "@/components/Ornaments";
 import { AnimatedCounter } from "@/components/ScrollProgress";
-import { MENU, fmtPrice, WHATSAPP } from "@/lib/menu-data";
+import { fmtPrice, WHATSAPP } from "@/lib/menu-data";
+import { useSignatures } from "@/lib/menu-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/")({
 const HERO_TITLE = "R&B Kings";
 
 function HomePage() {
-  const signatures = MENU.filter((m) => m.badge === "SIGNATURE").slice(0, 3);
+  const signatures = useSignatures();
 
   return (
     <>

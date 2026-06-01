@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CATEGORIES, MENU } from "@/lib/menu-data";
+import { CATEGORIES } from "@/lib/menu-data";
+import { useMenu } from "@/lib/menu-store";
 import { MenuCard } from "./MenuCard";
 
 export function MenuGrid() {
+  const menu = useMenu();
   const [cat, setCat] = useState<string>("tout");
-  const items = cat === "tout" ? MENU : MENU.filter((i) => i.category === cat);
+  const items = cat === "tout" ? menu : menu.filter((i) => i.category === cat);
 
   return (
     <>

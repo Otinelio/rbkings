@@ -8,8 +8,8 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, type ReactNode } from "react";
+import { AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -17,6 +17,7 @@ import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { CartDrawer } from "../components/CartDrawer";
 import { ScrollProgress } from "../components/ScrollProgress";
+import { LoadingScreen } from "../components/LoadingScreen";
 
 function NotFoundComponent() {
   return (
@@ -101,9 +102,8 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function LayoutInner() {
-  const location = useLocation();
-  const path = location.pathname;
-  const standalone = path.startsWith("/table/") || path.startsWith("/reception") || path.startsWith("/admin");
+  const { pathname } = useLocation();
+  const standalone = pathname.startsWith("/table/") || pathname.startsWith("/reception") || pathname.startsWith("/admin");
 
   if (standalone) {
     return <Outlet />;
@@ -113,17 +113,9 @@ function LayoutInner() {
     <>
       <ScrollProgress />
       <Navbar />
-      <AnimatePresence mode="wait">
-        <motion.main
-          key={path}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Outlet />
-        </motion.main>
-      </AnimatePresence>
+      <main>
+        <Outlet />
+      </main>
       <Footer />
       <CartDrawer />
     </>
@@ -132,9 +124,20 @@ function LayoutInner() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const [showLoader, setShowLoader] = useState(true);
+  const onLoaderComplete = useCallback(() => setShowLoader(false), []);
+
+  useEffect(() => {
+    document.body.style.overflow = showLoader ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showLoader]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LayoutInner />
+      <AnimatePresence>{showLoader && <LoadingScreen key="loader" onComplete={onLoaderComplete} />}</AnimatePresence>
     </QueryClientProvider>
   );
 }

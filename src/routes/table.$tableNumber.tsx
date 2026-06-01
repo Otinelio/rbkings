@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Crown, ShoppingBag, Check } from "lucide-react";
-import { MENU, CATEGORIES, fmtPrice } from "@/lib/menu-data";
+import { CATEGORIES, fmtPrice } from "@/lib/menu-data";
+import { useMenu } from "@/lib/menu-store";
 import { motion } from "framer-motion";
 
 export const Route = createFileRoute("/table/$tableNumber")({
@@ -21,13 +22,14 @@ type LocalOrder = {
 
 function TablePage() {
   const { tableNumber } = Route.useParams();
+  const menu = useMenu();
   const [cat, setCat] = useState("tout");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [name, setName] = useState("");
   const [sent, setSent] = useState(false);
 
-  const items = cat === "tout" ? MENU : MENU.filter((m) => m.category === cat);
-  const cartItems = MENU.filter((m) => cart[m.id]);
+  const items = cat === "tout" ? menu : menu.filter((m) => m.category === cat);
+  const cartItems = menu.filter((m) => cart[m.id]);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = cartItems.reduce((s, i) => s + i.price * cart[i.id], 0);
 
